@@ -1,0 +1,50 @@
+name: Build Haimana Radio Chat Windows Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go 1.22
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Tidy Go modules
+        run: go mod tidy
+
+      - name: Generate Windows resource (.syso) with icon and metadata
+        shell: pwsh
+        run: |
+          go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
+          $gopath = go env GOPATH
+          & "$gopath\bin\goversioninfo.exe" -64 "-icon=app.ico" "-o=resource_windows_amd64.syso"
+
+      - name: Build HaimanaRadioChat.exe
+        shell: pwsh
+        env:
+          CGO_ENABLED: "1"
+          GOOS: "windows"
+          GOARCH: "amd64"
+        run: |
+          go build -ldflags="-H windowsgui -s -w" -o HaimanaRadioChat.exe .
+
+      - name: Build Windows Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          iscc installer.iss
+
+      - name: Upload Windows Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HaimanaRadioChat-Windows-Setup
+          path: |
+            dist/HaimanaRadioChat_Setup.exe
+            HaimanaRadioChat.exe
