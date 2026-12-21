@@ -1,0 +1,6 @@
+Haimana Radio Chat - Client Desktop Windows (v1.1)
+==================================================
+
+Aplicatie creata si dezvoltata de GOP Ovidiu in Decembrie 2026, Telefon de contact si WhatsApp +40 766 517 650.
+
+Aceasta aplicatie se conecteaza automat si securizat (HTTPS) la serverul oficial Haimana Radio Chat, cu trecere automata pe varianta secundara (HTTP) in caz de nevoie.
